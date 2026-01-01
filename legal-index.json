@@ -1,0 +1,52 @@
+{
+  "name": "legal-index",
+  "fields": [
+    { "name": "id", "type": "Edm.String", "key": true, "filterable": true },
+
+    { "name": "content", "type": "Edm.String", "searchable": true },
+
+    { "name": "domain", "type": "Edm.String", "filterable": true },
+
+    {
+      "name": "roles",
+      "type": "Collection(Edm.String)",
+      "filterable": true,
+      "searchable": false
+    },
+
+    {
+      "name": "acl",
+      "type": "Collection(Edm.String)",
+      "filterable": true
+    },
+
+    { "name": "status", "type": "Edm.String", "filterable": true },
+
+    { "name": "valid_until", "type": "Edm.String", "filterable": true },
+
+    { "name": "chunking_version", "type": "Edm.String", "filterable": true },
+
+    { "name": "ingestion_version", "type": "Edm.String", "filterable": true },
+
+    {
+      "name": "embedding",
+      "type": "Collection(Edm.Single)",
+      "dimensions": 3072,
+      "vectorSearchProfile": "hnsw-profile"
+    }
+  ],
+  "vectorSearch": {
+    "profiles": [
+      {
+        "name": "hnsw-profile",
+        "algorithm": "hnsw"
+      }
+    ],
+    "algorithms": [
+      {
+        "name": "hnsw",
+        "kind": "hnsw"
+      }
+    ]
+  }
+}

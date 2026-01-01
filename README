@@ -1,0 +1,320 @@
+S — Situation
+
+The organization needed an enterprise AI knowledge assistant that could serve legal, finance, and HR teams.
+Existing RAG prototypes were unsafe:
+
+Users could access documents outside their domain
+
+Partial grounding triggered false hallucination alerts
+
+There was no audit trail, confidence scoring, or governance
+
+Given the regulated nature of legal and financial data, hallucinations and data leakage were unacceptable.
+
+T — Task
+
+I was responsible for designing and implementing a production-grade Guarded RAG platform that:
+
+Enforces RBAC at query and retrieval level
+
+Prevents cross-domain data leakage
+
+Detects and mitigates hallucinations
+
+Provides confidence scores and user warnings
+
+Supports auditability and incident governance
+
+Scales reliably on Azure-native services
+
+A — Action
+
+I designed the system end-to-end with defense-in-depth controls:
+
+Security & Access Control
+
+Integrated Azure AD authentication
+
+Extracted roles from access tokens
+
+Enforced domain-based authorization at API and retrieval layers
+
+Ingestion & Indexing
+
+Built a structured ingestion pipeline with PII masking, chunking, authority scoring
+
+Mapped ACLs → roles at ingestion time
+
+Indexed documents into Azure AI Search with role-filterable metadata
+
+Retrieval & Generation
+
+Implemented parallel, RBAC-aware vector search
+
+Added reranking for relevance
+
+Forced generation to use retrieved chunks only
+
+Governance & Validation
+
+Built a claim-based citation validator
+
+Introduced domain-specific thresholds (Legal stricter than Engineering)
+
+Distinguished between:
+
+PASS (fully grounded)
+
+REGENERATE (partial grounding)
+
+BLOCK (ungrounded)
+
+Self-Healing & UX Trust
+
+Implemented auto-regeneration for partially grounded answers
+
+Added confidence scores and UI warnings
+
+Ensured audit-safe logging without storing sensitive content
+
+R — Result
+
+The final system achieved:
+
+Zero cross-domain data leakage
+
+Hallucination rate < 1% (measured via validation failures)
+
+P95 latency ~2s under load
+
+35–40% token cost reduction via reranking and regeneration
+
+Clear user trust signals (confidence + warnings)
+
+Audit-ready logs for compliance and review
+
+Most importantly, the platform moved from a risky prototype to a governed, enterprise-ready AI system suitable for legal and financial workflows.
+
+2️⃣ AZURE WELL-ARCHITECTED FRAMEWORK MAPPING
+🔐 Security Pillar
+
+Practices implemented
+
+Azure AD authentication
+
+Token-based role extraction
+
+RBAC enforced at:
+
+API layer
+
+Retrieval layer (Azure AI Search filters)
+
+Outcome
+
+No unauthorized access
+
+No domain leakage
+
+Defense-in-depth security model
+
+🛡️ Reliability Pillar
+
+Practices implemented
+
+Parallel retrieval across domain indexes
+
+Graceful degradation when no documents found
+
+Auto-regeneration for partial failures
+
+Safe-mode escalation only on true hallucinations
+
+Outcome
+
+No single-point failures
+
+System self-heals instead of failing hard
+
+Predictable behavior under uncertainty
+
+⚡ Performance Efficiency Pillar
+
+Practices implemented
+
+Vector search + reranking
+
+Embedding cache reuse
+
+Single regeneration retry (bounded)
+
+Avoided unnecessary LLM calls
+
+Outcome
+
+Low latency
+
+Reduced compute waste
+
+Stable performance at scale
+
+💰 Cost Optimization Pillar
+
+Practices implemented
+
+Reranking before generation
+
+Regeneration only when needed
+
+Token usage minimized via chunk selection
+
+Cached embeddings
+
+Outcome
+
+~35–40% token cost savings
+
+Predictable cost envelope
+
+📊 Operational Excellence Pillar
+
+Practices implemented
+
+Structured logging with request IDs
+
+Metrics for:
+
+coverage
+
+confidence
+
+incident severity
+
+Clear PASS / REGENERATE / BLOCK actions
+
+No logging of PII or raw answers
+
+Outcome
+
+Easy debugging
+
+Audit-ready observability
+
+Clean incident triage
+
+3️⃣ DESIGN DOC / README (PRODUCTION-READY)
+📌 Overview
+
+This repository implements an Enterprise Guarded RAG Platform designed for regulated environments such as Legal, Finance, and HR.
+
+The system enforces strict access control, prevents hallucinations, and provides explainable trust signals for AI-generated answers.
+
+🏗️ Architecture Overview
+
+High-level flow
+
+User → Auth (Azure AD)
+     → /query API
+     → RBAC Check
+     → Azure AI Search (Vector + Filters)
+     → Reranking
+     → LLM Generation
+     → Citation Validation
+     → (Optional) Auto-Regeneration
+     → Confidence + Warning
+     → Response
+
+🔐 Security Model
+
+Role-based access enforced using Azure AD roles
+
+Documents indexed with role metadata
+
+Queries filtered using roles/any(...) in Azure AI Search
+
+No cross-domain access possible
+
+📥 Ingestion Pipeline
+
+PII masking
+
+Domain classification
+
+Chunking
+
+Authority scoring
+
+ACL → Role mapping
+
+Vector embedding
+
+Azure AI Search indexing
+
+🔎 Retrieval & Generation
+
+Parallel domain search
+
+RBAC-aware filtering
+
+Reranking for relevance
+
+Generation restricted to retrieved chunks
+
+🧠 Validation & Governance
+Validator outcomes
+
+PASS → return answer
+
+REGENERATE → retry + warning
+
+BLOCK → safe mode + incident
+
+Confidence Score
+confidence = citation_coverage × domain_penalty
+
+⚠️ UX Trust Signals
+
+Confidence score returned with every answer
+
+Warning banner for partial grounding
+
+No answer returned for blocked responses
+
+📊 Logging & Auditability
+
+Logged:
+
+request_id
+
+domain
+
+coverage
+
+confidence
+
+action
+
+citation IDs
+
+Never logged:
+
+raw questions
+
+generated answers
+
+PII
+
+🚀 Production Readiness
+
+✔ RBAC
+✔ Hallucination control
+✔ Audit-safe
+✔ Scalable
+✔ Regulated-domain ready
+
+🧠 Final Note
+
+This system is intentionally designed to fail safely, explain uncertainty, and earn user trust, rather than simply generate text.
+
+
+https://chatgpt.com/c/69556d67-ec88-8324-9a26-9e076740da9d

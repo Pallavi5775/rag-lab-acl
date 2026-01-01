@@ -1,0 +1,7 @@
+DEPLOYMENT STANDARD OPERATING PROCEDURE
+
+All production deployments must undergo peer review and automated testing prior to release.
+
+Emergency deployments may bypass standard approvals but must be documented within 24 hours.
+
+Rollback procedures must be tested quarterly to ensure system reliability.
